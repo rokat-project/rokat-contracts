@@ -1,0 +1,14 @@
+name: Rokat Contracts source
+description: Place a clean source snapshot next to a product checkout for a non-publishing build.
+runs:
+  using: composite
+  steps:
+    - name: Copy contracts and native sources
+      shell: pwsh
+      run: |
+        $source = [IO.Path]::GetFullPath((Join-Path $env:GITHUB_ACTION_PATH '../../..'))
+        $target = Join-Path $env:GITHUB_WORKSPACE 'rokat-contracts'
+        $null = New-Item -ItemType Directory -Path $target -ErrorAction Stop
+        foreach ($path in 'src', 'schemas', 'Directory.Build.props', 'NuGet.Config', 'global.json') {
+          Copy-Item -LiteralPath (Join-Path $source $path) -Destination $target -Recurse
+        }

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "product": "rokat-server",
+  "channel": "stable",
+  "version": "1.10.0",
+  "tag": "v1.10.0",
+  "revision": "abcdef0123456789abcdef0123456789abcdef01",
+  "publishedAt": "2026-01-10T12:00:00Z",
+  "page": "https://github.com/rokat-project/rokat-server/releases/tag/v1.10.0",
+  "notes": "Updated stable release",
+  "keyId": "1111111111111111111111111111111111111111111111111111111111111111",
+  "assets": [
+    {
+      "kind": "native",
+      "os": "linux",
+      "architecture": "x64",
+      "name": "Rokat-server-1.10.0-abcdef0-linux-x64.tar.gz",
+      "url": "https://github.com/rokat-project/rokat-server/releases/download/v1.10.0/Rokat-server-1.10.0-abcdef0-linux-x64.tar.gz",
+      "size": 3,
+      "sha256": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+    },
+    {
+      "kind": "compose",
+      "os": "linux",
+      "architecture": "x64",
+      "name": "Rokat-server-1.10.0-abcdef012345-linux-x64-compose.tar.gz",
+      "url": "https://github.com/rokat-project/rokat-server/releases/download/v1.10.0/Rokat-server-1.10.0-abcdef012345-linux-x64-compose.tar.gz",
+      "size": 3,
+      "sha256": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+    },
+    {
+      "kind": "proxmox",
+      "os": "linux",
+      "architecture": "x64",
+      "name": "rokat-proxmox.sh",
+      "url": "https://github.com/rokat-project/rokat-server/releases/download/v1.10.0/rokat-proxmox.sh",
+      "size": 3,
+      "sha256": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+    }
+  ],
+  "server": {
+    "databaseSchemaVersion": 1,
+    "serverImage": "ghcr.io/rokat-project/rokat-server@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "sfuImage": "ghcr.io/rokat-project/rokat-sfu@sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  }
+}

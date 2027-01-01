@@ -1,0 +1,5 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Rokat.Contracts/Rokat.Contracts.csproj"/>
+  </Folder>
+</Solution>

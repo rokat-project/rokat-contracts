@@ -1,0 +1,249 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Rokat stable release v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "product",
+    "channel",
+    "version",
+    "tag",
+    "revision",
+    "publishedAt",
+    "page",
+    "notes",
+    "keyId",
+    "assets"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "product": {
+      "enum": [
+        "rokat-client",
+        "rokat-server"
+      ]
+    },
+    "channel": {
+      "const": "stable"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+    },
+    "tag": {
+      "type": "string",
+      "pattern": "^v[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "revision": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{40}$"
+    },
+    "publishedAt": {
+      "$ref": "#/$defs/utc"
+    },
+    "page": {
+      "type": "string",
+      "format": "uri"
+    },
+    "notes": {
+      "type": "string",
+      "maxLength": 65536
+    },
+    "keyId": {
+      "$ref": "#/$defs/sha256"
+    },
+    "assets": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/asset"
+      },
+      "uniqueItems": true
+    },
+    "server": {
+      "type": ["object", "null"]
+    }
+  },
+  "if": {
+    "properties": {
+      "product": {
+        "const": "rokat-server"
+      }
+    }
+  },
+  "then": {
+    "required": [
+      "server"
+    ],
+    "properties": {
+      "server": {
+        "$ref": "#/$defs/server"
+      },
+      "assets": {
+        "minItems": 3,
+        "maxItems": 3,
+        "items": {
+          "properties": {
+            "kind": {
+              "enum": [
+                "native",
+                "compose",
+                "proxmox"
+              ]
+            },
+            "os": {
+              "const": "linux"
+            }
+          }
+        }
+      }
+    }
+  },
+  "else": {
+    "properties": {
+      "server": {
+        "type": "null"
+      },
+      "assets": {
+        "minItems": 1,
+        "maxItems": 1,
+        "items": {
+          "properties": {
+            "kind": {
+              "const": "client"
+            },
+            "os": {
+              "const": "windows"
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "utc": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "asset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "os",
+        "architecture",
+        "name",
+        "url",
+        "size",
+        "sha256"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "client",
+            "native",
+            "compose",
+            "proxmox"
+          ]
+        },
+        "os": {
+          "enum": [
+            "linux",
+            "windows"
+          ]
+        },
+        "architecture": {
+          "const": "x64"
+        },
+        "name": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9.-]+$"
+        },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483648
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "server": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "databaseSchemaVersion",
+        "serverImage",
+        "sfuImage"
+      ],
+      "properties": {
+        "databaseSchemaVersion": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "serverImage": {
+          "type": "string",
+          "pattern": "^ghcr\\.io/rokat-project/rokat-server@sha256:[a-f0-9]{64}$"
+        },
+        "sfuImage": {
+          "type": "string",
+          "pattern": "^ghcr\\.io/rokat-project/rokat-sfu@sha256:[a-f0-9]{64}$"
+        }
+      }
+    },
+    "envelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "payload",
+        "signature"
+      ],
+      "properties": {
+        "payload": {
+          "type": "string",
+          "contentEncoding": "base64",
+          "contentMediaType": "application/json",
+          "contentSchema": {
+            "$ref": "#"
+          }
+        },
+        "signature": {
+          "type": "string",
+          "contentEncoding": "base64"
+        }
+      }
+    },
+    "pointer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "checkedAt",
+        "expiresAt",
+        "manifest"
+      ],
+      "properties": {
+        "checkedAt": {
+          "$ref": "#/$defs/utc"
+        },
+        "expiresAt": {
+          "$ref": "#/$defs/utc"
+        },
+        "manifest": {
+          "$ref": "#/$defs/envelope"
+        }
+      }
+    }
+  }
+}

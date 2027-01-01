@@ -1,0 +1,31 @@
+name: Checks
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  contracts:
+    if: github.repository == 'rokat-project/rokat-contracts' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Require the private source token
+        env:
+          TOKEN: ${{ secrets.ROKAT_CI_READ_TOKEN }}
+        run: test -n "$TOKEN"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: rokat-project/rokat-tests
+          ref: master
+          path: rokat-tests
+          token: ${{ secrets.ROKAT_CI_READ_TOKEN }}
+          persist-credentials: false
+      - uses: ./rokat-tests/.github/actions/sources
+        with:
+          product: contracts
+          revision: ${{ github.sha }}
+          contracts: ${{ github.sha }}
+          read-token: ${{ secrets.ROKAT_CI_READ_TOKEN }}
+      - uses: ./rokat-tests/.github/actions/check-contracts

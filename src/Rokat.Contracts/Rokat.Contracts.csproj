@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Rokat HTTP and SignalR contracts.</Description>
+    <!-- The SFU is restored for linux-x64 even when its managed host runs on another build platform. -->
+    <RuntimeIdentifiers>linux-x64</RuntimeIdentifiers>
+    <IsPackable>false</IsPackable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Rokat.Contracts.Tests"/>
+  </ItemGroup>
+</Project>

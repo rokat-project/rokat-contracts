@@ -1,0 +1,16 @@
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AnalysisLevel>latest</AnalysisLevel>
+    <Deterministic>true</Deterministic>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <Authors>Rokat contributors</Authors>
+    <Copyright>Copyright (c) 2026 xrAlex</Copyright>
+    <ArtifactsPath Condition="'$(PublishAot)' == 'true' And '$(ArtifactsPath)' == ''">$(MSBuildThisFileDirectory)../.tmp/contracts-aot</ArtifactsPath>
+    <NuGetLockFilePath Condition="'$(PublishAot)' == 'true'">$(MSBuildProjectDirectory)/packages.aot.lock.json</NuGetLockFilePath>
+    <NuGetLockFilePath Condition="'$(PublishAot)' != 'true' And ('$(PublishTrimmed)' == 'true' Or '$(PublishSingleFile)' == 'true')">$(MSBuildProjectExtensionsPath)packages.trimmed.lock.json</NuGetLockFilePath>
+  </PropertyGroup>
+</Project>

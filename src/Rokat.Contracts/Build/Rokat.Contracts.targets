@@ -1,0 +1,44 @@
+<Project>
+  <ItemGroup Condition="'$(RokatImportContractNamespaces)' == 'true'">
+    <Using Include="Rokat.Contracts.Administration"/>
+    <Using Include="Rokat.Contracts.Bots"/>
+    <Using Include="Rokat.Contracts.Catalog"/>
+    <Using Include="Rokat.Contracts.Channels"/>
+    <Using Include="Rokat.Contracts.DirectMessages"/>
+    <Using Include="Rokat.Contracts.Files"/>
+    <Using Include="Rokat.Contracts.Media"/>
+    <Using Include="Rokat.Contracts.Operations"/>
+    <Using Include="Rokat.Contracts.Protocol"/>
+    <Using Include="Rokat.Contracts.Realtime"/>
+    <Using Include="Rokat.Contracts.Security"/>
+  </ItemGroup>
+  <PropertyGroup Condition="'$(RokatBuildNoise)' == 'true'">
+    <RokatNoiseSource Condition="'$(RokatNoiseSource)' == ''">$(MSBuildThisFileDirectory)../Native/Noise</RokatNoiseSource>
+    <_RokatNoiseOS Condition="'$(RuntimeIdentifier)' == 'linux-x64' or ('$(RuntimeIdentifier)' == '' and $([MSBuild]::IsOSPlatform('Linux')))">linux</_RokatNoiseOS>
+    <_RokatNoiseOS Condition="'$(_RokatNoiseOS)' == ''">windows</_RokatNoiseOS>
+    <_RokatNoiseFile Condition="'$(_RokatNoiseOS)' == 'windows'">Rokat.Native.Noise.dll</_RokatNoiseFile>
+    <_RokatNoiseFile Condition="'$(_RokatNoiseOS)' == 'linux'">libRokat.Native.Noise.so</_RokatNoiseFile>
+    <_RokatNoiseTags Condition="'$(_RokatNoiseOS)' == 'linux'">-tags=rokat_coreclr</_RokatNoiseTags>
+    <RokatNoiseGo Condition="'$(RokatNoiseGo)' == ''">go</RokatNoiseGo>
+    <RokatNoiseCC Condition="'$(RokatNoiseCC)' == '' and $([MSBuild]::IsOSPlatform('Windows')) and '$(_RokatNoiseOS)' == 'linux'">zig cc -target x86_64-linux-gnu.2.31</RokatNoiseCC>
+    <RokatNoiseCC Condition="'$(RokatNoiseCC)' == '' and '$(CC)' != ''">$(CC)</RokatNoiseCC>
+    <RokatNoiseCC Condition="'$(RokatNoiseCC)' == '' and '$(_RokatNoiseOS)' == 'windows'">zig cc -target x86_64-windows-gnu</RokatNoiseCC>
+    <RokatNoiseCC Condition="'$(RokatNoiseCC)' == ''">gcc</RokatNoiseCC>
+    <_RokatNoiseSourceId>$([MSBuild]::StableStringHash('$(RokatNoiseSource)|$(RokatNoiseGo)|$(RokatNoiseCC)'))</_RokatNoiseSourceId>
+    <_RokatNoiseDir>$([System.IO.Path]::GetFullPath('$(BaseIntermediateOutputPath)noise/$(Configuration)/$(_RokatNoiseOS)-amd64/$(_RokatNoiseSourceId)', '$(MSBuildProjectDirectory)'))</_RokatNoiseDir>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(RokatBuildNoise)' == 'true'">
+    <_RokatNoiseInputs Include="$(RokatNoiseSource)/**/*.go;$(RokatNoiseSource)/go.mod;$(RokatNoiseSource)/go.sum"/>
+    <None Include="$(_RokatNoiseDir)/$(_RokatNoiseFile)" Link="$(_RokatNoiseFile)" Pack="false"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true"/>
+    <None Include="$(RokatNoiseSource)/NOTICE.txt" Link="licenses/Rokat.Native.Noise.txt" Pack="false"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"/>
+  </ItemGroup>
+  <Target Name="BuildRokatNoise" BeforeTargets="PrepareForBuild" Condition="'$(RokatBuildNoise)' == 'true' and '$(DesignTimeBuild)' != 'true'"
+          Inputs="@(_RokatNoiseInputs);$(MSBuildThisFileFullPath)" Outputs="$(_RokatNoiseDir)/$(_RokatNoiseFile)">
+    <MakeDir Directories="$(_RokatNoiseDir)"/>
+    <Exec WorkingDirectory="$(RokatNoiseSource)"
+          EnvironmentVariables="CGO_ENABLED=1;GOARCH=amd64;GOOS=$(_RokatNoiseOS);GOTOOLCHAIN=local;CC=$(RokatNoiseCC)"
+          Command="&quot;$(RokatNoiseGo)&quot; build -mod=readonly -trimpath -buildvcs=false -buildmode=c-shared $(_RokatNoiseTags) -ldflags=&quot;-s -w -buildid=&quot; -o &quot;$(_RokatNoiseDir)/$(_RokatNoiseFile)&quot; ./cmd/native"/>
+  </Target>
+</Project>

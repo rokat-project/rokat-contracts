@@ -1,0 +1,10 @@
+**
+!Directory.Build.props
+!global.json
+!NuGet.Config
+!src/
+!src/**
+**/bin
+**/obj
+**/.tmp
+**/TestResults
